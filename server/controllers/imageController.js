@@ -33,6 +33,10 @@ const isValidImageBuffer = (buffer, mimeType) => {
   return mimeType.startsWith('image/')
 }
 
+const logProviderFailure = (details) => {
+  console.error('[Cloudflare AI Error]', JSON.stringify(details))
+}
+
 const refundCredit = async (userId) => {
   try {
     const updated = await userModel.findByIdAndUpdate(
@@ -108,6 +112,7 @@ export const generateImage = async (req, res) => {
     })
 
     if (!response.ok) {
+      logProviderFailure({ status: response.status })
       const refundedCredits = await refundCredit(req.user._id)
 
       if (response.status === 401 || response.status === 403) {
@@ -164,6 +169,13 @@ export const generateImage = async (req, res) => {
       credits: reservedUser.credits,
     })
   } catch (error) {
+    logProviderFailure({
+      name: error?.name,
+      message: error?.message,
+      code: error?.code,
+      causeCode: error?.cause?.code,
+      causeMessage: error?.cause?.message,
+    })
     const refundedCredits = await refundCredit(req.user._id)
 
     if (error.name === 'AbortError') {
