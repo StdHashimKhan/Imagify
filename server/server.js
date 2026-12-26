@@ -5,6 +5,7 @@ import 'dotenv/config'
 import { connectDB, getDBStatus } from './config/mongodb.js'
 import userRouter from './routes/userRoutes.js'
 import imageRouter from './routes/imageRoutes.js'
+import paymentRouter from './routes/paymentRoutes.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -13,6 +14,9 @@ const CLIENT_URL =
 
 // Trust Render's reverse proxy for accurate client IP rate limiting
 app.set('trust proxy', 1)
+
+// Preserve raw body for Safepay webhook HMAC signature verification
+app.use('/api/payment/webhook', express.raw({ type: 'application/json' }))
 
 // Middleware
 app.use(express.json())
@@ -59,6 +63,7 @@ app.get('/api/db-status', (req, res) => {
 // API routes
 app.use('/api/user', userRouter)
 app.use('/api/image', imageRouter)
+app.use('/api/payment', paymentRouter)
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`)
