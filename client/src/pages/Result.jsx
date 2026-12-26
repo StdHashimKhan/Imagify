@@ -92,12 +92,19 @@ const Result = () => {
     }
   }
 
+  const getFileExtension = (dataUrl) => {
+    const match = /^data:image\/([a-zA-Z0-9+.-]+);base64,/.exec(dataUrl)
+    const subtype = match?.[1]?.toLowerCase()
+    if (subtype === 'jpeg') return 'jpg'
+    return subtype || 'png'
+  }
+
   const handleDownload = () => {
     if (!generatedImage) return
 
     const link = document.createElement('a')
     link.href = generatedImage
-    link.download = `imagify-${Date.now()}.png`
+    link.download = `imagify-${Date.now()}.${getFileExtension(generatedImage)}`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)

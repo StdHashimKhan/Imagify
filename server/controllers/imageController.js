@@ -1,17 +1,36 @@
 import userModel from '../models/userModel.js'
 
-const CLIPDROP_ENDPOINT = 'https://clipdrop-api.co/text-to-image/v1'
+const CF_MODEL = '@cf/black-forest-labs/flux-1-schnell'
 const MAX_PROMPT_LENGTH = 500
 const PROVIDER_TIMEOUT_MS = 30000
 
-const isValidPng = (buffer) => {
-  if (!buffer || buffer.length < 8) return false
-  return (
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47
-  )
+const getCloudflareEndpoint = (accountId) =>
+  `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CF_MODEL}`
+
+const isValidImageBuffer = (buffer, mimeType) => {
+  if (!buffer || buffer.length < 12) return false
+
+  if (mimeType === 'image/png') {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    )
+  }
+
+  if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+  }
+
+  if (mimeType === 'image/webp') {
+    return (
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    )
+  }
+
+  return mimeType.startsWith('image/')
 }
 
 const refundCredit = async (userId) => {
@@ -45,8 +64,14 @@ export const generateImage = async (req, res) => {
     })
   }
 
-  const apiKey = process.env.CLIPDROP_API_KEY?.trim()
-  if (!apiKey || apiKey === 'your_clipdrop_api_key') {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim()
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim()
+  if (
+    !accountId ||
+    !apiToken ||
+    accountId === 'your_cloudflare_account_id' ||
+    apiToken === 'your_cloudflare_api_token'
+  ) {
     return res.status(503).json({
       success: false,
       message: 'Image generation service is not configured yet.',
@@ -72,15 +97,13 @@ export const generateImage = async (req, res) => {
   const timeoutId = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS)
 
   try {
-    const formData = new FormData()
-    formData.append('prompt', trimmedPrompt)
-
-    const response = await fetch(CLIPDROP_ENDPOINT, {
+    const response = await fetch(getCloudflareEndpoint(accountId), {
       method: 'POST',
       headers: {
-        'x-api-key': apiKey,
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
       },
-      body: formData,
+      body: JSON.stringify({ prompt: trimmedPrompt }),
       signal: controller.signal,
     })
 
@@ -97,7 +120,7 @@ export const generateImage = async (req, res) => {
       if (response.status === 402) {
         return res.status(502).json({
           success: false,
-          message: 'Image provider credits are exhausted.',
+          message: 'Image provider allowance is exhausted.',
           credits: refundedCredits,
         })
       }
@@ -116,11 +139,14 @@ export const generateImage = async (req, res) => {
       })
     }
 
-    const contentType = response.headers.get('content-type') || ''
+    const rawContentType = (response.headers.get('content-type') || '')
+      .split(';')[0]
+      .trim()
+      .toLowerCase()
     const arrayBuffer = await response.arrayBuffer()
     const imageBuffer = Buffer.from(arrayBuffer)
 
-    if (!contentType.includes('image/png') || !isValidPng(imageBuffer)) {
+    if (!rawContentType.startsWith('image/') || !isValidImageBuffer(imageBuffer, rawContentType)) {
       const refundedCredits = await refundCredit(req.user._id)
       return res.status(502).json({
         success: false,
@@ -130,7 +156,7 @@ export const generateImage = async (req, res) => {
     }
 
     const base64Image = imageBuffer.toString('base64')
-    const dataUrl = `data:image/png;base64,${base64Image}`
+    const dataUrl = `data:${rawContentType};base64,${base64Image}`
 
     return res.status(200).json({
       success: true,
