@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
-const Navbar = ({ onComingSoon }) => {
+const Navbar = ({ onLoginClick }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const closeMenu = () => {
@@ -10,7 +10,7 @@ const Navbar = ({ onComingSoon }) => {
 
   const handleLoginClick = () => {
     setMobileMenuOpen(false)
-    onComingSoon('User login & signup (Phase 4) is planned for a later phase.')
+    onLoginClick()
   }
 
   const desktopLinkClass = ({ isActive }) =>

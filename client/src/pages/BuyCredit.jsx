@@ -1,11 +1,9 @@
 import React from 'react'
 import { plans } from '../assets/assets'
 
-const BuyCredit = ({ onComingSoon }) => {
-  const handlePurchaseClick = (planId) => {
-    onComingSoon(
-      `Purchasing the ${planId} package requires account authentication and payment integration (planned for Phases 4 & 9)`
-    )
+const BuyCredit = ({ onLoginClick }) => {
+  const handlePurchaseClick = () => {
+    onLoginClick()
   }
 
   return (
@@ -66,7 +64,7 @@ const BuyCredit = ({ onComingSoon }) => {
 
             <button
               type="button"
-              onClick={() => handlePurchaseClick(plan.id)}
+              onClick={handlePurchaseClick}
               className={`mt-8 w-full cursor-pointer rounded-full px-6 py-3 text-sm font-medium transition-colors ${
                 plan.featured
                   ? 'bg-white text-slate-900 hover:bg-slate-100'
