@@ -317,8 +317,17 @@ export const createCheckoutSession = async (req, res) => {
     pendingTx.paymentReference = trackerToken
     await pendingTx.save()
 
-    const clientUrl =
-      process.env.CLIENT_URL?.trim().replace(/\/+$/, '') || 'http://localhost:5173'
+    const rawClientUrl = process.env.CLIENT_URL?.trim().replace(/\/+$/, '')
+    if (process.env.NODE_ENV === 'production' && !rawClientUrl) {
+      await transactionModel.findByIdAndUpdate(pendingTx._id, {
+        $set: { status: 'failed' },
+      })
+      return res.status(503).json({
+        success: false,
+        message: 'Payment redirect URL is not configured.',
+      })
+    }
+    const clientUrl = rawClientUrl || 'http://localhost:5173'
 
     const checkoutUrl = sfConfig.client.checkout.createCheckoutUrl({
       env: 'sandbox',

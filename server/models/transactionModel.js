@@ -32,7 +32,8 @@ const transactionSchema = new mongoose.Schema(
     paymentReference: {
       type: String,
       trim: true,
-      index: true,
+      unique: true,
+      sparse: true,
     },
   },
   {

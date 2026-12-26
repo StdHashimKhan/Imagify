@@ -103,7 +103,7 @@ const LoginModal = ({ onClose }) => {
       onClick={() => !submitting && onClose()}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-slate-200/80"
+        className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-8 shadow-xl border border-slate-200/80"
         onClick={(e) => e.stopPropagation()}
       >
         <button

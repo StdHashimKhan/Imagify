@@ -23,6 +23,8 @@ const Result = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
+    if (isGenerating) return
+
     if (!user) {
       toast.info('Please log in to generate images.', {
         toastId: 'auth-required-generate',
@@ -206,7 +208,7 @@ const Result = () => {
       {/* Prompt Input or Post-Generation Actions */}
       {!generatedImage ? (
         <form onSubmit={handleSubmit} noValidate className="mt-10">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15">
             <label htmlFor="prompt-input" className="sr-only">
               Image prompt
             </label>

@@ -9,8 +9,23 @@ import paymentRouter from './routes/paymentRoutes.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
-const CLIENT_URL =
-  process.env.CLIENT_URL?.trim().replace(/\/+$/, '') || 'http://localhost:5173'
+const isProduction = process.env.NODE_ENV === 'production'
+const rawClientUrl = process.env.CLIENT_URL?.trim().replace(/\/+$/, '')
+
+if (isProduction) {
+  const missingVars = []
+  if (!rawClientUrl) missingVars.push('CLIENT_URL')
+  if (!process.env.JWT_SECRET?.trim()) missingVars.push('JWT_SECRET')
+  if (!process.env.MONGODB_URI?.trim()) missingVars.push('MONGODB_URI')
+  if (missingVars.length > 0) {
+    console.error(
+      `Missing required production environment variables: ${missingVars.join(', ')}`
+    )
+    process.exit(1)
+  }
+}
+
+const CLIENT_URL = rawClientUrl || 'http://localhost:5173'
 
 // Trust Render's reverse proxy for accurate client IP rate limiting
 app.set('trust proxy', 1)
@@ -64,6 +79,21 @@ app.get('/api/db-status', (req, res) => {
 app.use('/api/user', userRouter)
 app.use('/api/image', imageRouter)
 app.use('/api/payment', paymentRouter)
+
+// Global error handler
+app.use((err, req, res, _next) => {
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid JSON request payload.',
+    })
+  }
+  console.error('[Unhandled Server Error]', err?.message || 'Unknown error')
+  return res.status(500).json({
+    success: false,
+    message: 'Internal server error.',
+  })
+})
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`)

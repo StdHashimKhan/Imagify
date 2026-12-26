@@ -4,6 +4,8 @@ import userModel from '../models/userModel.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
+const MAX_PASSWORD_LENGTH = 128
+const MAX_BCRYPT_BYTES = 72
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 const getCookieOptions = () => {
@@ -55,6 +57,16 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      })
+    }
+
+    if (
+      password.length > MAX_PASSWORD_LENGTH ||
+      Buffer.byteLength(password, 'utf8') > MAX_BCRYPT_BYTES
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: `Password cannot exceed ${MAX_BCRYPT_BYTES} bytes.`,
       })
     }
 
@@ -111,15 +123,20 @@ export const loginUser = async (req, res) => {
       })
     }
 
-    if (!password || typeof password !== 'string') {
+    if (
+      !password ||
+      typeof password !== 'string' ||
+      password.length > MAX_PASSWORD_LENGTH ||
+      Buffer.byteLength(password, 'utf8') > MAX_BCRYPT_BYTES
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Password is required.',
+        message: 'Invalid email or password.',
       })
     }
 
     const normalizedEmail = email.trim().toLowerCase()
-    const user = await userModel.findOne({ email: normalizedEmail })
+    const user = await userModel.findOne({ email: normalizedEmail }).select('+password')
 
     if (!user) {
       return res.status(401).json({

@@ -84,6 +84,7 @@ const refundCredit = async (userId) => {
     )
     return updated?.credits
   } catch {
+    console.error('[Credit Refund Failed]', { userId: String(userId) })
     return undefined
   }
 }

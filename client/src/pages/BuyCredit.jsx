@@ -16,16 +16,7 @@ const BuyCredit = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(search)
-    const cancelled = params.get('cancelled') === 'true'
     const tracker = params.get('tracker')?.trim()
-
-    if (cancelled) {
-      toast.info('Payment was cancelled. No credits were added.', {
-        toastId: 'payment-cancelled',
-      })
-      navigate('/buy', { replace: true })
-      return
-    }
 
     if (!tracker || authLoading) return
 
