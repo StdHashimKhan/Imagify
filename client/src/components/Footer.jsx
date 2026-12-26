@@ -1,12 +1,13 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 const currentYear = new Date().getFullYear()
 
-const Footer = ({ onComingSoon }) => {
+const Footer = () => {
   return (
     <footer className="border-t border-slate-200/80 bg-[#fafbfd]">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-8 sm:flex-row sm:px-6 lg:px-8">
-        <a href="#home" className="flex items-center gap-2 text-slate-900">
+        <Link to="/" className="flex items-center gap-2 text-slate-900">
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-white">
             <svg
               className="h-4 w-4"
@@ -22,25 +23,21 @@ const Footer = ({ onComingSoon }) => {
             </svg>
           </span>
           <span className="text-lg font-semibold tracking-tight">imagify</span>
-        </a>
+        </Link>
 
         <nav className="flex flex-wrap items-center justify-center gap-6 text-sm text-slate-500" aria-label="Footer">
-          <a href="#home" className="transition-colors hover:text-slate-900">
+          <Link to="/" className="transition-colors hover:text-slate-900">
             Home
-          </a>
-          <a href="#features" className="transition-colors hover:text-slate-900">
+          </Link>
+          <Link to="/#features" className="transition-colors hover:text-slate-900">
             Features
-          </a>
-          <a href="#about" className="transition-colors hover:text-slate-900">
+          </Link>
+          <Link to="/#about" className="transition-colors hover:text-slate-900">
             About
-          </a>
-          <button
-            type="button"
-            onClick={() => onComingSoon('Pricing & credit packages (Phase 3)')}
-            className="cursor-pointer transition-colors hover:text-slate-900"
-          >
+          </Link>
+          <Link to="/buy" className="transition-colors hover:text-slate-900">
             Pricing
-          </button>
+          </Link>
         </nav>
 
         <p className="text-center text-xs text-slate-500">

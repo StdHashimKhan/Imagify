@@ -1,22 +1,33 @@
 import React, { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
 const Navbar = ({ onComingSoon }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const handleLinkClick = () => {
+  const closeMenu = () => {
     setMobileMenuOpen(false)
   }
 
-  const handlePlaceholderAction = (featureLabel) => {
+  const handleLoginClick = () => {
     setMobileMenuOpen(false)
-    onComingSoon(featureLabel)
+    onComingSoon('User login & signup (Phase 4) is planned for a later phase.')
   }
+
+  const desktopLinkClass = ({ isActive }) =>
+    `text-sm font-medium transition-colors ${
+      isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
+    }`
+
+  const mobileLinkClass = ({ isActive }) =>
+    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-700 hover:bg-slate-50'
+    }`
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#fafbfd]/90 backdrop-blur-md border-b border-slate-200/70">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <a href="#home" className="flex items-center gap-2.5 text-slate-900">
+        <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5 text-slate-900">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
             <svg
               className="h-4.5 w-4.5"
@@ -32,42 +43,35 @@ const Navbar = ({ onComingSoon }) => {
             </svg>
           </span>
           <span className="text-xl font-semibold tracking-tight">imagify</span>
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-          <a
-            href="#home"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-          >
+          <NavLink to="/" end className={desktopLinkClass}>
             Home
-          </a>
-          <a
-            href="#features"
+          </NavLink>
+          <Link
+            to="/#features"
             className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
           >
             Features
-          </a>
-          <a
-            href="#about"
+          </Link>
+          <Link
+            to="/#about"
             className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
           >
             About
-          </a>
-          <button
-            type="button"
-            onClick={() => handlePlaceholderAction('Pricing & credit packages (Phase 3)')}
-            className="cursor-pointer text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-          >
+          </Link>
+          <NavLink to="/buy" className={desktopLinkClass}>
             Pricing
-          </button>
+          </NavLink>
         </nav>
 
         {/* Desktop Login */}
         <div className="hidden items-center md:flex">
           <button
             type="button"
-            onClick={() => handlePlaceholderAction('User login & signup (Phase 4)')}
+            onClick={handleLoginClick}
             className="cursor-pointer rounded-full bg-slate-900 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
           >
             Login
@@ -97,39 +101,31 @@ const Navbar = ({ onComingSoon }) => {
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-slate-200/80 bg-white px-4 py-4 md:hidden">
-          <nav className="flex flex-col space-y-3" aria-label="Mobile">
-            <a
-              href="#home"
-              onClick={handleLinkClick}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+          <nav className="flex flex-col space-y-2" aria-label="Mobile">
+            <NavLink to="/" end onClick={closeMenu} className={mobileLinkClass}>
               Home
-            </a>
-            <a
-              href="#features"
-              onClick={handleLinkClick}
+            </NavLink>
+            <Link
+              to="/#features"
+              onClick={closeMenu}
               className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Features
-            </a>
-            <a
-              href="#about"
-              onClick={handleLinkClick}
+            </Link>
+            <Link
+              to="/#about"
+              onClick={closeMenu}
               className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               About
-            </a>
-            <button
-              type="button"
-              onClick={() => handlePlaceholderAction('Pricing & credit packages (Phase 3)')}
-              className="cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            </Link>
+            <NavLink to="/buy" onClick={closeMenu} className={mobileLinkClass}>
               Pricing
-            </button>
+            </NavLink>
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => handlePlaceholderAction('User login & signup (Phase 4)')}
+                onClick={handleLoginClick}
                 className="w-full cursor-pointer rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
               >
                 Login

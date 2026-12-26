@@ -85,3 +85,25 @@ export const testimonialsData = [
       'Instead of hunting through stock libraries for placeholder hero art, generating custom concepts tailored to our layout is much faster.',
   },
 ]
+
+export const plans = [
+  {
+    id: 'Basic',
+    price: 10,
+    credits: 100,
+    desc: 'Best for personal use and trying out prompts.',
+  },
+  {
+    id: 'Advanced',
+    price: 50,
+    credits: 500,
+    desc: 'Best for regular creators and design workflows.',
+    featured: true,
+  },
+  {
+    id: 'Business',
+    price: 250,
+    credits: 5000,
+    desc: 'Best for teams and high-volume production.',
+  },
+]
