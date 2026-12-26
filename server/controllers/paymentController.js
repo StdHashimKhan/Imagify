@@ -282,8 +282,6 @@ export const createCheckoutSession = async (req, res) => {
       metadata: {
         source: 'hosted',
         order_id: pendingTx._id.toString(),
-        user_id: req.user._id.toString(),
-        plan: plan.id,
       },
     })
 
