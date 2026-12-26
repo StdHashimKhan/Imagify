@@ -326,8 +326,8 @@ export const createCheckoutSession = async (req, res) => {
       tracker: trackerToken,
       source: 'hosted',
       order_id: pendingTx._id.toString(),
-      redirect_url: `${clientUrl}/buy?tracker=${encodeURIComponent(trackerToken)}`,
-      cancel_url: `${clientUrl}/buy?cancelled=true&tracker=${encodeURIComponent(trackerToken)}`,
+      redirect_url: `${clientUrl}/buy`,
+      cancel_url: `${clientUrl}/buy`,
     })
 
     return res.status(200).json({
