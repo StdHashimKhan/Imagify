@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+import { AppContext } from '../context/appContext'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
 
 const LoginModal = ({ onClose }) => {
+  const { login, register } = useContext(AppContext)
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
 
   const isSignup = mode === 'signup'
 
@@ -19,7 +22,7 @@ const LoginModal = ({ onClose }) => {
     document.body.style.overflow = 'hidden'
 
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !submitting) {
         onClose()
       }
     }
@@ -29,7 +32,7 @@ const LoginModal = ({ onClose }) => {
       document.body.style.overflow = originalOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [onClose])
+  }, [onClose, submitting])
 
   const switchMode = (nextMode) => {
     setMode(nextMode)
@@ -60,7 +63,7 @@ const LoginModal = ({ onClose }) => {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (!validate()) {
@@ -70,11 +73,25 @@ const LoginModal = ({ onClose }) => {
       return
     }
 
-    toast.info(
-      `${isSignup ? 'Sign up' : 'Login'} form validated. Backend authentication will be connected in Phase 7.`,
-      { toastId: 'auth-placeholder-info' }
-    )
-    onClose()
+    setSubmitting(true)
+    try {
+      const data = isSignup
+        ? await register(name.trim(), email.trim(), password)
+        : await login(email.trim(), password)
+
+      toast.success(
+        data?.message || (isSignup ? 'Account created successfully.' : 'Logged in successfully.'),
+        { toastId: 'auth-success' }
+      )
+      onClose()
+    } catch (error) {
+      const message =
+        error.response?.data?.message || 'Unable to authenticate. Please try again.'
+      setErrors((prev) => ({ ...prev, form: message }))
+      toast.error(message, { toastId: 'auth-api-error' })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -83,7 +100,7 @@ const LoginModal = ({ onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={onClose}
+      onClick={() => !submitting && onClose()}
     >
       <div
         className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-slate-200/80"
@@ -92,8 +109,9 @@ const LoginModal = ({ onClose }) => {
         <button
           type="button"
           onClick={onClose}
+          disabled={submitting}
           aria-label="Close authentication modal"
-          className="absolute top-4 right-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          className="absolute top-4 right-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -106,12 +124,18 @@ const LoginModal = ({ onClose }) => {
           </h2>
           <p className="mt-1.5 text-sm text-slate-500">
             {isSignup
-              ? 'Sign up to get started with Imagify.'
+              ? 'Sign up to receive 5 free image-generation credits.'
               : 'Log in to your Imagify account.'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          {errors.form && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              {errors.form}
+            </div>
+          )}
+
           {isSignup && (
             <div>
               <label htmlFor="auth-name" className="block text-xs font-medium text-slate-700">
@@ -121,9 +145,12 @@ const LoginModal = ({ onClose }) => {
                 id="auth-name"
                 type="text"
                 value={name}
+                disabled={submitting}
                 onChange={(e) => {
                   setName(e.target.value)
-                  if (errors.name) setErrors((prev) => ({ ...prev, name: '' }))
+                  if (errors.name || errors.form) {
+                    setErrors((prev) => ({ ...prev, name: '', form: '' }))
+                  }
                 }}
                 placeholder="Hashim Khan"
                 autoComplete="name"
@@ -145,9 +172,12 @@ const LoginModal = ({ onClose }) => {
               id="auth-email"
               type="email"
               value={email}
+              disabled={submitting}
               onChange={(e) => {
                 setEmail(e.target.value)
-                if (errors.email) setErrors((prev) => ({ ...prev, email: '' }))
+                if (errors.email || errors.form) {
+                  setErrors((prev) => ({ ...prev, email: '', form: '' }))
+                }
               }}
               placeholder="you@example.com"
               autoComplete="email"
@@ -169,9 +199,12 @@ const LoginModal = ({ onClose }) => {
                 id="auth-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
+                disabled={submitting}
                 onChange={(e) => {
                   setPassword(e.target.value)
-                  if (errors.password) setErrors((prev) => ({ ...prev, password: '' }))
+                  if (errors.password || errors.form) {
+                    setErrors((prev) => ({ ...prev, password: '', form: '' }))
+                  }
                 }}
                 placeholder="At least 6 characters"
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
@@ -204,9 +237,16 @@ const LoginModal = ({ onClose }) => {
 
           <button
             type="submit"
-            className="mt-2 w-full cursor-pointer rounded-full bg-slate-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+            disabled={submitting}
+            className="mt-2 w-full cursor-pointer rounded-full bg-slate-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSignup ? 'Create Account' : 'Login'}
+            {submitting
+              ? isSignup
+                ? 'Creating Account...'
+                : 'Logging in...'
+              : isSignup
+                ? 'Create Account'
+                : 'Login'}
           </button>
         </form>
 
@@ -216,6 +256,7 @@ const LoginModal = ({ onClose }) => {
               Already have an account?{' '}
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => switchMode('login')}
                 className="cursor-pointer font-medium text-blue-600 hover:underline"
               >
@@ -227,6 +268,7 @@ const LoginModal = ({ onClose }) => {
               Don&apos;t have an account?{' '}
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => switchMode('signup')}
                 className="cursor-pointer font-medium text-blue-600 hover:underline"
               >

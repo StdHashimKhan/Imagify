@@ -1,9 +1,20 @@
-import React from 'react'
+import React, { useContext } from 'react'
+import { toast } from 'react-toastify'
 import { plans } from '../assets/assets'
+import { AppContext } from '../context/appContext'
 
-const BuyCredit = ({ onLoginClick }) => {
-  const handlePurchaseClick = () => {
-    onLoginClick()
+const BuyCredit = () => {
+  const { user, setShowLogin } = useContext(AppContext)
+
+  const handlePurchaseClick = (planId) => {
+    if (!user) {
+      setShowLogin(true)
+      return
+    }
+    toast.info(
+      `Payment gateway integration for the ${planId} package will be connected in Phase 9.`,
+      { toastId: `payment-phase9-${planId}` }
+    )
   }
 
   return (
@@ -64,7 +75,7 @@ const BuyCredit = ({ onLoginClick }) => {
 
             <button
               type="button"
-              onClick={handlePurchaseClick}
+              onClick={() => handlePurchaseClick(plan.id)}
               className={`mt-8 w-full cursor-pointer rounded-full px-6 py-3 text-sm font-medium transition-colors ${
                 plan.featured
                   ? 'bg-white text-slate-900 hover:bg-slate-100'

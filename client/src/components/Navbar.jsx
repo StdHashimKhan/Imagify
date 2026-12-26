@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { AppContext } from '../context/appContext'
 
-const Navbar = ({ onLoginClick }) => {
+const Navbar = () => {
+  const { user, setShowLogin, logout } = useContext(AppContext)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const closeMenu = () => {
@@ -10,7 +12,12 @@ const Navbar = ({ onLoginClick }) => {
 
   const handleLoginClick = () => {
     setMobileMenuOpen(false)
-    onLoginClick()
+    setShowLogin(true)
+  }
+
+  const handleLogoutClick = async () => {
+    setMobileMenuOpen(false)
+    await logout()
   }
 
   const desktopLinkClass = ({ isActive }) =>
@@ -67,15 +74,36 @@ const Navbar = ({ onLoginClick }) => {
           </NavLink>
         </nav>
 
-        {/* Desktop Login */}
-        <div className="hidden items-center md:flex">
-          <button
-            type="button"
-            onClick={handleLoginClick}
-            className="cursor-pointer rounded-full bg-slate-900 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
-          >
-            Login
-          </button>
+        {/* Desktop Auth Controls */}
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? (
+            <>
+              <Link
+                to="/buy"
+                className="rounded-full bg-blue-50 px-4 py-1.5 text-xs font-medium text-blue-700 border border-blue-200/80 transition-colors hover:bg-blue-100"
+              >
+                Credits: {user.credits}
+              </Link>
+              <span className="text-sm font-medium text-slate-700">
+                Hi, {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogoutClick}
+                className="cursor-pointer rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLoginClick}
+              className="cursor-pointer rounded-full bg-slate-900 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+            >
+              Login
+            </button>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -122,15 +150,34 @@ const Navbar = ({ onLoginClick }) => {
             <NavLink to="/buy" onClick={closeMenu} className={mobileLinkClass}>
               Pricing
             </NavLink>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handleLoginClick}
-                className="w-full cursor-pointer rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
-              >
-                Login
-              </button>
-            </div>
+
+            {user ? (
+              <div className="mt-2 space-y-2 border-t border-slate-100 pt-3">
+                <div className="flex items-center justify-between px-3 text-sm">
+                  <span className="font-medium text-slate-800">{user.name}</span>
+                  <span className="rounded-full bg-blue-50 px-3 py-0.5 text-xs font-medium text-blue-700">
+                    Credits: {user.credits}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogoutClick}
+                  className="w-full cursor-pointer rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleLoginClick}
+                  className="w-full cursor-pointer rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
+                >
+                  Login
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}

@@ -1,7 +1,9 @@
 import express from 'express'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import 'dotenv/config'
 import { connectDB, getDBStatus } from './config/mongodb.js'
+import userRouter from './routes/userRoutes.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -9,6 +11,7 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
 
 // Middleware
 app.use(express.json())
+app.use(cookieParser())
 app.use(
   cors({
     origin: CLIENT_URL,
@@ -47,6 +50,9 @@ app.get('/api/db-status', (req, res) => {
       : 'Database is not connected',
   })
 })
+
+// API routes
+app.use('/api/user', userRouter)
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import { AppContext } from './context/appContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import LoginModal from './components/LoginModal'
@@ -12,7 +13,7 @@ import NotFound from './pages/NotFound'
 
 const App = () => {
   const { pathname } = useLocation()
-  const [showLogin, setShowLogin] = useState(false)
+  const { showLogin, setShowLogin } = useContext(AppContext)
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -22,14 +23,11 @@ const App = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fafbfd] text-slate-900">
-      <Navbar onLoginClick={() => setShowLogin(true)} />
+      <Navbar />
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route
-            path="/buy"
-            element={<BuyCredit onLoginClick={() => setShowLogin(true)} />}
-          />
+          <Route path="/buy" element={<BuyCredit />} />
           <Route path="/result" element={<Result />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
