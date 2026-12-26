@@ -8,7 +8,11 @@ import imageRouter from './routes/imageRoutes.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
+const CLIENT_URL =
+  process.env.CLIENT_URL?.trim().replace(/\/+$/, '') || 'http://localhost:5173'
+
+// Trust Render's reverse proxy for accurate client IP rate limiting
+app.set('trust proxy', 1)
 
 // Middleware
 app.use(express.json())
@@ -56,6 +60,6 @@ app.get('/api/db-status', (req, res) => {
 app.use('/api/user', userRouter)
 app.use('/api/image', imageRouter)
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`)
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`)
 })
