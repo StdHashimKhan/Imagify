@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser'
 import 'dotenv/config'
 import { connectDB, getDBStatus } from './config/mongodb.js'
 import userRouter from './routes/userRoutes.js'
+import imageRouter from './routes/imageRoutes.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -53,6 +54,7 @@ app.get('/api/db-status', (req, res) => {
 
 // API routes
 app.use('/api/user', userRouter)
+app.use('/api/image', imageRouter)
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)

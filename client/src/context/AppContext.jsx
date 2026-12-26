@@ -74,6 +74,11 @@ export const AppContextProvider = ({ children }) => {
     }
   }
 
+  const updateCredits = useCallback((credits) => {
+    if (typeof credits !== 'number') return
+    setUser((prev) => (prev ? { ...prev, credits } : prev))
+  }, [])
+
   return (
     <AppContext.Provider
       value={{
@@ -85,6 +90,7 @@ export const AppContextProvider = ({ children }) => {
         register,
         logout,
         refreshUser,
+        updateCredits,
       }}
     >
       {children}
