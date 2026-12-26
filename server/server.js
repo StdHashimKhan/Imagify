@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
+import { connectDB, getDBStatus } from './config/mongodb.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -15,7 +16,10 @@ app.use(
   })
 )
 
-// Health-check routes
+// Connect to MongoDB (if MONGODB_URI is configured)
+await connectDB()
+
+// Health & database status routes
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
@@ -28,6 +32,19 @@ app.get('/api/health', (req, res) => {
     success: true,
     status: 'ok',
     message: 'Imagify server is healthy',
+  })
+})
+
+app.get('/api/db-status', (req, res) => {
+  const status = getDBStatus()
+  const isConnected = status === 'connected'
+
+  res.status(isConnected ? 200 : 503).json({
+    success: isConnected,
+    database: status,
+    message: isConnected
+      ? 'Database connection is active'
+      : 'Database is not connected',
   })
 })
 
