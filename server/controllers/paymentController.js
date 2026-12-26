@@ -1,10 +1,8 @@
 import crypto from 'crypto'
 import mongoose from 'mongoose'
-import SafepayPkg from '@sfpy/node-core'
+import Safepay from '@sfpy/node-core'
 import transactionModel from '../models/transactionModel.js'
 import userModel from '../models/userModel.js'
-
-const { Safepay } = SafepayPkg
 
 const SAFEPAY_SANDBOX_HOST = 'https://sandbox.api.getsafepay.com'
 
